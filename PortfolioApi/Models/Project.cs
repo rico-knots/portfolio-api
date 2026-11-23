@@ -1,5 +1,3 @@
-using Microsoft.VisualBasic;
-
 namespace PortfolioApi.Models;
 
 public class Project

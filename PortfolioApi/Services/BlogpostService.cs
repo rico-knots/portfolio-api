@@ -38,6 +38,7 @@ public class BlogpostService(AppDbContext db) : IBlogpostService
 
         post.Title = dto.Title;
         post.Content = dto.Content;
+        post.PublishedAt = dto.PublishedAt;
         await db.SaveChangesAsync();
         return true;
     }
