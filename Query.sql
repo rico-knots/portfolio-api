@@ -1,3 +1,1 @@
-USE master;
-ALTER DATABASE EventDesk SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-DROP DATABASE EventDesk;
+Create Database Events
