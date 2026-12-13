@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PortfolioApi.Data;
@@ -19,6 +20,8 @@ builder.Services
         options.User.RequireUniqueEmail = true;
     })
     .AddEntityFrameworkStores<AppDbContext>();
+
+builder.Services.AddDataProtection().SetApplicationName("PortfolioApi").PersistKeysToDbContext<AppDbContext>();
 
 var securePolicy = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing")
     ? CookieSecurePolicy.SameAsRequest

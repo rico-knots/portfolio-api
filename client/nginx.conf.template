@@ -1,15 +1,29 @@
 server {
-    listen 80;
+    listen 8080;
+    server_name _;
     root /usr/share/nginx/html;
 
     location /api/ {
-        proxy_pass ${API_URL};
-        proxy_ssl_server_name on;
+        # no slash after the upstream, so /api/... is kept
+        proxy_pass ${API_ORIGIN};
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        # Azure's API ingress decides the scheme, so don't pass these on
+        proxy_set_header X-Forwarded-Proto "";
+        proxy_set_header X-Forwarded-Host "";
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_ssl_server_name on;
+        proxy_ssl_verify on;
+        proxy_ssl_verify_depth 3;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
     }
 
+    # React Router: unknown paths get index.html
     location / {
         try_files $uri $uri/ /index.html;
+    }
+
+    location = /index.html {
+        add_header Cache-Control "no-cache";
     }
 }
