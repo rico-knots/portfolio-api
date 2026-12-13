@@ -58,5 +58,5 @@ public class ProjectService(AppDbContext db) : IProjectService
 
 
     private static ProjectDto ToDto(Project p) =>
-        new(p.Id, p.Title, p.Description, p.Tags, p.GitHubUrl, p.LastUpdated);
+        new(p.Id, p.Title, p.Description, p.Tags, p.Img, p.GitHubUrl, p.LastUpdated);
 }

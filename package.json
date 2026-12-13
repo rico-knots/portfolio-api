@@ -1,0 +1,10 @@
+{
+	"dependencies": {
+		"react-router": "^7.18.7"
+	},
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc && vite build",
+		"preview": "vite preview"
+	}
+}

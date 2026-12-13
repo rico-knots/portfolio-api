@@ -4,5 +4,6 @@ public record CreateProjectDto(
     string Title,
     string Description,
     List<string> Tags,
+    string Img,
     string GitHubUrl,
     DateTime Date);

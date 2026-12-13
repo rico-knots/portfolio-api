@@ -9,16 +9,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 // --- Database (SQL Server via EF Core) ---
 // De connectionstring staat NIET in de repository: user secrets of omgevingsvariabele (zie README).
-builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) =>
+builder.Services.AddDbContext<AppDbContext>(options =>
 {
-    var connectionString = serviceProvider.GetRequiredService<IConfiguration>()
-        .GetConnectionString("DefaultConnection")
-        ?? throw new InvalidOperationException(
-            "Connectionstring 'DefaultConnection' ontbreekt. Stel deze in met user secrets of een omgevingsvariabele (zie README).");
-    options.UseSqlServer(connectionString);
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
-// --- Identity: gebruikers en rollen in dezelfde database ---
 builder.Services
     .AddIdentity<IdentityUser, IdentityRole>(options =>
     {
