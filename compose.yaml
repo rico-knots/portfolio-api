@@ -1,0 +1,43 @@
+services:
+    db:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        user: root
+        environment:
+            ACCEPT_EULA: "Y"
+            MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+        ports:
+            - "127.0.0.1:1434:1433"
+        volumes:
+            - sqldata:/var/opt/mssql
+        healthcheck:
+            test:
+                [
+                    "CMD-SHELL",
+                    '/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -Q ''SELECT 1'' || exit 1',
+                ]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+            start_period: 15s
+
+    api:
+        build: ./PortfolioApi
+        environment:
+            ConnectionStrings__DefaultConnection: "Server=db,1433;Database=PortfolioDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+        depends_on:
+            db:
+                condition: service_healthy
+        restart: unless-stopped
+
+    web:
+        build: ./client
+        environment:
+            API_URL: http://api:8080
+        ports:
+            - "127.0.0.1:8080:80"
+        depends_on:
+            - api
+        restart: unless-stopped
+
+volumes:
+    sqldata:
