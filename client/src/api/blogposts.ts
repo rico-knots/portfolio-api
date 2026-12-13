@@ -1,4 +1,5 @@
 import type { Blogpost, CreateBlogpost } from "../types/blogposts";
+import { csrfFetch } from "./csrf";
 
 // get list
 export async function fetchBlogposts(
@@ -23,7 +24,7 @@ export async function fetchBlogpost(
 export async function createBlogpost(
 	blogpost: CreateBlogpost,
 ): Promise<Blogpost> {
-	const res = await fetch("/api/blogposts", {
+	const res = await csrfFetch("/api/blogposts", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(blogpost),
@@ -37,7 +38,7 @@ export async function updateBlogpost(
 	id: number,
 	blogpost: Blogpost,
 ): Promise<void> {
-	const res = await fetch(`/api/blogposts/${id}`, {
+	const res = await csrfFetch(`/api/blogposts/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(blogpost),
@@ -47,6 +48,6 @@ export async function updateBlogpost(
 
 // delete
 export async function deleteBlogpost(id: number): Promise<void> {
-	const res = await fetch(`/api/blogposts/${id}`, { method: "DELETE" });
+	const res = await csrfFetch(`/api/blogposts/${id}`, { method: "DELETE" });
 	if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }

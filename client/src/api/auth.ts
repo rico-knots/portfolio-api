@@ -1,7 +1,8 @@
 import type { User } from "../types/auth";
+import { csrfFetch } from "./csrf";
 
 export async function login(email: string, password: string): Promise<void> {
-	const res = await fetch("/api/auth/login", {
+	const res = await csrfFetch("/api/auth/login", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ email, password }),
@@ -10,7 +11,7 @@ export async function login(email: string, password: string): Promise<void> {
 }
 
 export async function register(email: string, password: string): Promise<void> {
-	const res = await fetch("/api/auth/register", {
+	const res = await csrfFetch("/api/auth/register", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ email, password }),
@@ -22,7 +23,8 @@ export async function register(email: string, password: string): Promise<void> {
 }
 
 export async function logout(): Promise<void> {
-	await fetch("/api/auth/logout", { method: "POST" });
+	const res = await csrfFetch("/api/auth/logout", { method: "POST" });
+	if (!res.ok) throw new Error("Uitloggen mislukt.");
 }
 
 export async function fetchMe(): Promise<User | null> {

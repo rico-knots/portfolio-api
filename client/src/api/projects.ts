@@ -1,4 +1,5 @@
 import type { CreateProject, Project } from "../types/projects";
+import { csrfFetch } from "./csrf";
 
 // get list
 export async function fetchProjects(signal?: AbortSignal): Promise<Project[]> {
@@ -19,7 +20,7 @@ export async function fetchProject(
 
 // create
 export async function createProject(project: CreateProject): Promise<Project> {
-	const res = await fetch("/api/projects", {
+	const res = await csrfFetch("/api/projects", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(project),
@@ -34,7 +35,7 @@ export async function updateProject(
 	id: number,
 	project: Project,
 ): Promise<void> {
-	const res = await fetch(`/api/projects/${id}`, {
+	const res = await csrfFetch(`/api/projects/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(project),
@@ -44,7 +45,7 @@ export async function updateProject(
 
 // delete
 export async function deleteProject(id: number): Promise<void> {
-	const res = await fetch(`/api/projects/${id}`, {
+	const res = await csrfFetch(`/api/projects/${id}`, {
 		method: "DELETE",
 		headers: { "Content-Type": "application/json" },
 	});

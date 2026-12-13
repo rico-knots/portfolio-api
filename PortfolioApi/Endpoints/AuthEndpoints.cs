@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Antiforgery;
 using PortfolioApi.Dtos.Auth;
 using PortfolioApi.Services;
 
@@ -32,8 +33,11 @@ public static class AuthEndpoints
             return Results.NoContent();
         }).RequireAuthorization();
 
-        // Handig voor de latere SPA: wie ben ik en welke rollen heb ik?
         group.MapGet("/me", (ClaimsPrincipal principal, IAuthService service) =>
             Results.Ok(service.GetUserInfo(principal))).RequireAuthorization();
+
+        
+        group.MapGet("/csrf", (IAntiforgery af, HttpContext ctx) =>
+            Results.Ok(new { token = af.GetAndStoreTokens(ctx).RequestToken }));
     }
 }

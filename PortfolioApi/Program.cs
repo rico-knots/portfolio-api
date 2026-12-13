@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PortfolioApi.Data;
@@ -7,8 +8,6 @@ using PortfolioApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --- Database (SQL Server via EF Core) ---
-// De connectionstring staat NIET in de repository: user secrets of omgevingsvariabele (zie README).
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -21,12 +20,16 @@ builder.Services
     })
     .AddEntityFrameworkStores<AppDbContext>();
 
+var securePolicy = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing")
+    ? CookieSecurePolicy.SameAsRequest
+    : CookieSecurePolicy.Always;
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.Name = "Portfolio.Auth";
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.Cookie.SecurePolicy = securePolicy;
 
     options.Events.OnRedirectToLogin = context =>
     {
@@ -55,6 +58,12 @@ builder.Services.AddCors(options =>
         .AllowCredentials());
 });
 
+builder.Services.AddAntiforgery(o =>
+{
+    o.HeaderName = "X-CSRF-TOKEN";
+    o.Cookie.SecurePolicy = securePolicy;
+});
+
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IBlogpostService, BlogpostService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -76,6 +85,21 @@ app.UseSwaggerUI();
 app.UseCors("Spa");
 app.UseAuthentication();
 app.UseAuthorization();
+
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    app.Use(async (context, next) =>
+    {
+        var antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>();
+        if (!await antiforgery.IsRequestValidAsync(context))
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            return;
+        }
+        await next(context);
+    });
+}
+
 
 app.MapAuthEndpoints();
 app.MapProjectEndpoints();
