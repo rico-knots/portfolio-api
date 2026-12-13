@@ -1,4 +1,5 @@
-import { NavLink } from "react-router";
+import { NavLink, Link } from "react-router";
+import { useAuth } from "../context/AuthContext";
 
 interface NavLinkItem {
 	label: string;
@@ -12,6 +13,8 @@ const links: NavLinkItem[] = [
 ];
 
 function Navbar() {
+	const { user, logout } = useAuth();
+
 	return (
 		<header>
 			<nav>
@@ -28,6 +31,16 @@ function Navbar() {
 							</NavLink>
 						</li>
 					))}
+
+					<li>
+						{user ? (
+							<button className="logout-btn" onClick={logout}>
+								Uitloggen
+							</button>
+						) : (
+							<Link to="/login">Inloggen</Link>
+						)}
+					</li>
 				</ul>
 			</nav>
 		</header>

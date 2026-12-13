@@ -10,15 +10,12 @@ public static class ProjectEndpoints
     {
         var group = app.MapGroup("/api/projects").WithTags("Projects");
 
-        // Lezen: voor iedereen, ook zonder login.
         group.MapGet("/", async (IProjectService service) =>
             Results.Ok(await service.GetAllAsync()));
 
         group.MapGet("/{id:int}", async (int id, IProjectService service) =>
             await service.GetByIdAsync(id) is { } dto ? Results.Ok(dto) : Results.NotFound());
 
-        // Schrijven: alleen Editor of Admin (policy CanWrite).
-        // Geen geldige login = 401, ingelogd zonder juiste rol = 403.
         group.MapPost("/", async (CreateProjectDto dto, IProjectService service) =>
         {
             var created = await service.CreateAsync(dto);

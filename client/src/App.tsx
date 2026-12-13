@@ -2,30 +2,35 @@ import { BrowserRouter, Routes, Route } from "react-router";
 import Layout from "./components/Layout";
 import HomePage from "./pages/Home";
 import ProjectPage from "./pages/Projects";
-import BlogpostsPage from "./pages/Blogposts";
+import BlogPage from "./pages/Blogposts";
+import ProjectDetail from "./pages/ProjectDetail";
+import BlogPostDetail from "./pages/BlogpostDetail";
+import NotFound from "./pages/NotFound";
+
+import { AuthProvider } from "./context/AuthContext";
+import Login from "./pages/Login";
 
 export default function App() {
 	return (
-		<BrowserRouter>
-			<Routes>
-				<Route element={<Layout />}>
-					<Route index element={<HomePage />} />
-					<Route path="projecten" element={<ProjectPage />} />
-					<Route path="blog" element={<BlogpostsPage />} />
+		<AuthProvider>
+			<BrowserRouter>
+				<Routes>
+					<Route element={<Layout />}>
+						<Route index element={<HomePage />} />
+						<Route path="projecten" element={<ProjectPage />} />
+						<Route
+							path="/projecten/:id"
+							element={<ProjectDetail />}
+						/>
 
-					{/* <Route path="*" element={<NotFoundPage />} /> */}
-				</Route>
-			</Routes>
-		</BrowserRouter>
+						<Route path="blog" element={<BlogPage />} />
+						<Route path="/blog/:id" element={<BlogPostDetail />} />
+
+						<Route path="/login" element={<Login />} />
+						<Route path="*" element={<NotFound />} />
+					</Route>
+				</Routes>
+			</BrowserRouter>
+		</AuthProvider>
 	);
 }
-
-/**
- * <Route index element={<HomePage />} />
-					<Route path="projects" element={<ProjectsPage />} />
-					{/* <Route
-						path="projects/:id"
-						element={<ProjectDetailPage />}
-					/>
-					<Route path="*" element={<NotFoundPage />} />
- */

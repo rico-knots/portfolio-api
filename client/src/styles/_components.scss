@@ -1,0 +1,133 @@
+@use "mixins" as *;
+
+#name::before,
+.blog-post-detail article h2::before,
+.project-detail .project-title::before,
+.auth h2::before,
+.edit-form h2::before {
+	content: "> ";
+	color: var(--ctp-blue);
+}
+
+.back-link {
+	display: inline-block;
+	margin-bottom: 1.5rem;
+	font-size: 0.85rem;
+	color: var(--ctp-subtext0);
+	text-decoration: none;
+	transition: color 0.15s ease;
+
+	&:hover {
+		color: var(--ctp-blue);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--ctp-lavender);
+		outline-offset: 2px;
+	}
+}
+
+.project-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+
+	.tag {
+		padding: 0.15em 0.6em;
+		font-size: 0.7rem;
+		color: var(--ctp-blue);
+		border: 1px solid var(--ctp-surface2);
+		border-radius: 999px;
+	}
+}
+
+.form-error {
+	color: var(--ctp-red);
+	font-size: 0.85rem;
+}
+
+.form-success {
+	color: var(--ctp-green);
+	font-size: 0.85rem;
+}
+
+.admin-actions {
+	display: flex;
+	gap: 0.75rem;
+	margin-top: 1.5rem;
+
+	button {
+		@include button-secondary;
+	}
+
+	.btn-delete {
+		@include button-base;
+		background: transparent;
+		border-color: var(--ctp-red);
+		color: var(--ctp-red);
+
+		&:hover {
+			background: var(--ctp-red);
+			color: var(--ctp-crust);
+		}
+	}
+}
+
+.edit-form {
+	@include card;
+	padding: 2em;
+	gap: 0.4rem;
+	width: min(700px, 100%);
+
+	h2 {
+		font-size: 1.3rem;
+		margin-bottom: 1rem;
+	}
+
+	label {
+		margin-top: 0.75rem;
+		font-size: 0.8rem;
+		color: var(--ctp-subtext1);
+	}
+
+	input,
+	textarea {
+		@include field;
+	}
+
+	textarea {
+		min-height: 120px;
+		resize: vertical;
+	}
+
+	.form-actions {
+		display: flex;
+		gap: 0.75rem;
+		margin-top: 1.5rem;
+
+		.btn-save {
+			@include button-primary;
+		}
+
+		.btn-cancel {
+			@include button-secondary;
+		}
+	}
+
+	@include mobile {
+		padding: 1.25em;
+	}
+}
+
+.create-section {
+	width: min(700px, 100%);
+	margin: 1.5rem auto 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+
+	.btn-add {
+		@include button-secondary;
+	}
+}

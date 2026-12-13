@@ -1,6 +1,6 @@
 USE PortfolioDb;
 
-DECLARE @Email NVARCHAR(256) = 'enricovdarend@gmail.com ';
+DECLARE @Email NVARCHAR(256) = 'example@example.com ';
 DECLARE @Role  NVARCHAR(256) = 'Admin';   -- 'Editor' of 'Admin'
 
 INSERT INTO AspNetUserRoles (UserId, RoleId)

@@ -1,0 +1,74 @@
+@use "../mixins" as *;
+
+#blog-list {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5em;
+	margin-top: 1rem;
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.blog-post {
+		@include card;
+		gap: 0.5em;
+
+		h3 {
+			font-size: 1.1em;
+		}
+
+		time {
+			font-size: 0.75rem;
+			font-style: italic;
+			color: var(--ctp-subtext0);
+		}
+
+		p {
+			font-size: 0.9em;
+			line-height: 1.6;
+			color: var(--ctp-subtext1);
+		}
+	}
+}
+
+.blog-post-detail {
+	width: min(700px, 100%);
+
+	article {
+		@include card;
+		gap: 1rem;
+		padding: 2em;
+
+		h2 {
+			font-size: 1.4rem;
+			color: var(--ctp-text);
+		}
+
+		time {
+			font-size: 0.75rem;
+			font-style: italic;
+			color: var(--ctp-subtext0);
+		}
+
+		.content {
+			font-size: 0.9em;
+			line-height: 1.8;
+			color: var(--ctp-subtext1);
+			white-space: pre-line; // preserves \n from backend
+
+			p {
+				margin-bottom: 1em;
+
+				&:last-child {
+					margin-bottom: 0;
+				}
+			}
+		}
+
+		@include mobile {
+			padding: 1.25em;
+		}
+	}
+}

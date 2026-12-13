@@ -1,8 +1,8 @@
-// pages/Projecten.tsx
-import { useEffect, useState } from "react";
-import { type Project } from "../types/Project";
-
-const categories = ["all", "backend", "frontend", "fullstack"];
+import { useEffect, useState, type SubmitEvent } from "react";
+import { useAuth } from "../context/AuthContext";
+import { Link } from "react-router";
+import { type Project } from "../types/projects";
+import { fetchProjects, createProject } from "../api/projects";
 
 function ProjectCard({ project }: { project: Project }) {
 	return (
@@ -20,7 +20,16 @@ function ProjectCard({ project }: { project: Project }) {
 				)}
 			</div>
 			<div className="content">
-				<img src={project.img} alt={project.title} />
+				{project.img && (
+					<img
+						src={
+							project.img.startsWith("http")
+								? project.img
+								: `/assets/${project.img}`
+						}
+						alt={project.title}
+					/>
+				)}
 				<p className="project-desc">{project.description}</p>
 			</div>
 			<div className="project-tags">
@@ -40,36 +49,99 @@ function Projects() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<Error | null>(null);
 
+	const { isAdmin } = useAuth();
+	const [creating, setCreating] = useState(false);
+	const [form, setForm] = useState({
+		title: "",
+		description: "",
+		tags: "",
+		img: "",
+		gitHubUrl: "",
+	});
+	const [actionError, setActionError] = useState("");
+	const [actionSuccess, setActionSuccess] = useState("");
+
+	const handleCreate = async (e: SubmitEvent) => {
+		e.preventDefault();
+		setActionError("");
+		setActionSuccess("");
+
+		const payload = {
+			title: form.title,
+			description: form.description,
+			tags: form.tags
+				.split(",")
+				.map((t) => t.trim())
+				.filter(Boolean),
+			img: form.img,
+			gitHubUrl: form.gitHubUrl,
+			date: new Date(Date.now()),
+		};
+
+		try {
+			await createProject(payload);
+			setActionSuccess("Project toegevoegd.");
+			setForm({
+				title: "",
+				description: "",
+				tags: "",
+				img: "",
+				gitHubUrl: "",
+			});
+			setCreating(false);
+
+			const data = await fetchProjects();
+			setProjects(data);
+		} catch (err) {
+			if (err instanceof Error && err.message === "HTTP 401") {
+				setActionError("Je moet ingelogd zijn.");
+			} else if (err instanceof Error && err.message === "HTTP 403") {
+				setActionError(
+					"Je hebt geen toestemming om projecten toe te voegen.",
+				);
+			} else {
+				setActionError("Toevoegen mislukt.");
+			}
+		}
+	};
+
 	useEffect(() => {
 		const controller = new AbortController();
 
-		async function fetchProjects() {
+		async function load() {
 			try {
-				const res = await fetch("/api/projects", {
-					signal: controller.signal,
-				});
-
-				if (!res.ok) throw new Error(`HTTP ${res.status}`);
-				const data = (await res.json()) as Project[];
+				const data = await fetchProjects();
 				setProjects(data);
 			} catch (err) {
-				if (err instanceof DOMException && err.name === "AbortError")
-					return;
 				setError(err as Error);
 			} finally {
 				setLoading(false);
 			}
 		}
 
-		fetchProjects();
-
+		load();
 		return () => controller.abort();
 	}, []);
+
+	if (loading)
+		return (
+			<main>
+				<p>Laden...</p>
+			</main>
+		);
+	if (error)
+		return (
+			<main>
+				<p>Projecten konden niet geladen worden.</p>
+			</main>
+		);
+
+	const allTags = ["all", ...new Set(projects.flatMap((p) => p.tags))];
 
 	const filtered =
 		filter === "all"
 			? projects
-			: projects.filter((p) => p.category === filter);
+			: projects.filter((p) => p.tags.includes(filter));
 
 	return (
 		<main>
@@ -78,27 +150,141 @@ function Projects() {
 					<h2 id="name">Projecten</h2>
 				</div>
 
-				<div
-					className="project-filters"
-					role="group"
-					aria-label="Filter projecten"
-				>
-					{categories.map((cat) => (
-						<button
-							key={cat}
-							className={filter === cat ? "active" : ""}
-							onClick={() => setFilter(cat)}
+				{projects.length === 0 ? (
+					<div>Geen projecten.</div>
+				) : (
+					<>
+						<div
+							className="project-filters"
+							role="group"
+							aria-label="Filter projecten"
 						>
-							{cat}
-						</button>
-					))}
-				</div>
+							{allTags.map((cat) => (
+								<button
+									key={cat}
+									className={`filter-chip ${filter === cat ? "active" : ""}`}
+									onClick={() => setFilter(cat)}
+								>
+									{cat}
+								</button>
+							))}
+						</div>
 
-				<div id="project-list">
-					{filtered.map((project) => (
-						<ProjectCard key={project.title} project={project} />
-					))}
-				</div>
+						<div id="project-list">
+							{filtered.map((project) => (
+								<Link
+									key={project.id}
+									to={`/projecten/${project.id}`}
+									className="project-link-card"
+								>
+									<ProjectCard project={project} />
+								</Link>
+							))}
+						</div>
+					</>
+				)}
+
+				{isAdmin && (
+					<div className="create-section">
+						{creating ? (
+							<form onSubmit={handleCreate} className="edit-form">
+								<h2>Nieuw project</h2>
+
+								<label htmlFor="new-title">Titel</label>
+								<input
+									id="new-title"
+									value={form.title}
+									onChange={(e) =>
+										setForm({
+											...form,
+											title: e.target.value,
+										})
+									}
+									required
+								/>
+
+								<label htmlFor="new-desc">Beschrijving</label>
+								<textarea
+									id="new-desc"
+									value={form.description}
+									onChange={(e) =>
+										setForm({
+											...form,
+											description: e.target.value,
+										})
+									}
+									required
+								/>
+
+								<label htmlFor="new-tags">
+									Tags (komma-gescheiden)
+								</label>
+								<input
+									id="new-tags"
+									value={form.tags}
+									onChange={(e) =>
+										setForm({
+											...form,
+											tags: e.target.value,
+										})
+									}
+								/>
+
+								<label htmlFor="new-img">Afbeelding</label>
+								<input
+									id="new-img"
+									value={form.img}
+									onChange={(e) =>
+										setForm({
+											...form,
+											img: e.target.value,
+										})
+									}
+								/>
+
+								<label htmlFor="new-url">GitHub URL</label>
+								<input
+									id="new-url"
+									value={form.gitHubUrl}
+									onChange={(e) =>
+										setForm({
+											...form,
+											gitHubUrl: e.target.value,
+										})
+									}
+								/>
+
+								<div className="form-actions">
+									<button type="submit" className="btn-save">
+										Toevoegen
+									</button>
+									<button
+										type="button"
+										className="btn-cancel"
+										onClick={() => setCreating(false)}
+									>
+										Annuleren
+									</button>
+								</div>
+
+								{actionError && (
+									<p className="form-error">{actionError}</p>
+								)}
+							</form>
+						) : (
+							<button
+								className="btn-add"
+								onClick={() => setCreating(true)}
+							>
+								+ Nieuw project
+							</button>
+						)}
+
+						{actionSuccess && (
+							<p className="form-success">{actionSuccess}</p>
+						)}
+					</div>
+				)}
 			</section>
 		</main>
 	);

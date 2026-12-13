@@ -3,5 +3,6 @@
 	"useTabs": true,
 	"arrowParens": "always",
 	"singleQuote": false,
-	"bracketSameLine": false
+	"bracketSameLine": false,
+	"semi": true
 }

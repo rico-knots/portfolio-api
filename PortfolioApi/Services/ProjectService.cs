@@ -25,6 +25,7 @@ public class ProjectService(AppDbContext db) : IProjectService
             Title = dto.Title,
             Description = dto.Description,
             Tags = dto.Tags,
+            Img = dto.Img,
             GitHubUrl = dto.GitHubUrl,
             LastUpdated = dto.Date
         };
@@ -41,6 +42,7 @@ public class ProjectService(AppDbContext db) : IProjectService
         project.Title = dto.Title;
         project.Description = dto.Description;
         project.Tags = dto.Tags;
+        project.Img = dto.Img;
         project.GitHubUrl = dto.GitHubUrl;
         project.LastUpdated = dto.Date;
         await db.SaveChangesAsync();
