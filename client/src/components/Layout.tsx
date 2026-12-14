@@ -6,6 +6,7 @@ export default function Layout() {
 		<>
 			<Navbar />
 			<Outlet />
+			<footer>Portfolio v2</footer>
 		</>
 	);
 }
